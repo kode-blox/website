@@ -3,13 +3,9 @@ name: Deliver Documentation
 on:
   workflow_call:
     inputs:
-      environment:
-        description: Site GitHub Environment and documentation profile
+      environments:
+        description: JSON list of selected GitHub Environments and documentation commits
         required: true
-        type: string
-      source-sha:
-        description: Exact documentation commit SHA
-        required: false
         type: string
     secrets:
       GITOPS_APP_PRIVATE_KEY:
@@ -20,15 +16,17 @@ permissions: {}
 
 jobs:
   build-documentation:
-    name: Build documentation
+    name: Build ${{ matrix.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-    outputs:
-      source-revision: ${{ steps.docs.outputs.commit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.environments) }}
     env:
-      DOCS_SITE: ${{ inputs.environment }}
+      DOCS_SITE: ${{ matrix.environment }}
     defaults:
       run:
         working-directory: website
@@ -40,13 +38,12 @@ jobs:
           path: website
           persist-credentials: false
 
-      - id: docs
-        name: Checkout project documentation
+      - name: Checkout project documentation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: kode-blox/${{ inputs.environment }}
-          ref: ${{ inputs.source-sha }}
-          path: ${{ inputs.environment }}
+          repository: kode-blox/${{ matrix.environment }}
+          ref: ${{ matrix.commit }}
+          path: ${{ matrix.environment }}
           persist-credentials: false
           sparse-checkout: |
             docs/content/docs
@@ -81,6 +78,9 @@ jobs:
 
   prepare-documentation:
     name: Prepare Documentation
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch')
     needs:
       - build-documentation
     permissions:
@@ -88,18 +88,15 @@ jobs:
       packages: write
     uses: $/.github/workflows/prepare-documentation.yaml
     with:
-      environment: ${{ inputs.environment }}
-      source-revision: ${{ needs.build-documentation.outputs.source-revision }}
+      environments: ${{ inputs.environments }}
 
   deploy-documentation:
     name: Deploy Documentation
-    if: needs.prepare-documentation.outputs.image-tag != ''
     needs:
       - prepare-documentation
     permissions: {}
     uses: $/.github/workflows/deploy.yaml
     with:
-      environment: ${{ inputs.environment }}
-      image-tag: ${{ needs.prepare-documentation.outputs.image-tag }}
+      environments: ${{ inputs.environments }}
     secrets:
       GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

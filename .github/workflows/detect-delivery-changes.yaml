@@ -4,7 +4,7 @@ on:
   workflow_call:
     outputs:
       environments:
-        description: JSON list of selected GitHub Environments
+        description: JSON list of selected GitHub Environments and documentation commits
         value: ${{ jobs.detect-changes.outputs.environments }}
 
 permissions: {}
@@ -115,13 +115,25 @@ jobs:
           REQUESTED_ENVIRONMENT: ${{ github.event.inputs.environment }}
           SHARED_CHANGED: ${{ steps.shared.outputs.changed }}
           SOURCE_PROJECT: ${{ github.event.client_payload.project }}
+          SOURCE_AFTER: ${{ github.event.client_payload.after }}
           SOURCE_CHANGED: ${{ steps.source-changes.outputs.changed }}
         run: |
           $selected = @(foreach ($environment in @('golfs', 'kflared', 'autodidact')) {
             if ($env:REQUESTED_ENVIRONMENT -in @('all', $environment) -or
                 $env:SHARED_CHANGED -eq 'true' -or
                 ($env:SOURCE_CHANGED -eq 'true' -and $env:SOURCE_PROJECT -ceq $environment)) {
-              $environment
+              $commit = $env:SOURCE_AFTER
+              if ($env:GITHUB_EVENT_NAME -ne 'repository_dispatch') {
+                $head = git -C $env:RUNNER_TEMP ls-remote --exit-code "$env:GITHUB_SERVER_URL/kode-blox/$environment.git" HEAD
+                if ($LASTEXITCODE -ne 0 -or ($head -join "`n") -cnotmatch '(?m)^([0-9a-f]{40})\tHEAD$') {
+                  throw "Could not resolve the default branch for kode-blox/$environment."
+                }
+                $commit = $Matches[1]
+              }
+              @{
+                environment = $environment
+                commit = $commit
+              }
             }
           })
           "environments=$(ConvertTo-Json -InputObject $selected -Compress)" >> $env:GITHUB_OUTPUT

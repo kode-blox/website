@@ -3,12 +3,8 @@ name: Deploy Documentation
 on:
   workflow_call:
     inputs:
-      environment:
-        description: GitHub Environment selected by the pipeline
-        required: true
-        type: string
-      image-tag:
-        description: Published static-site image tag
+      environments:
+        description: JSON list of selected GitHub Environments and documentation commits
         required: true
         type: string
     secrets:
@@ -20,13 +16,17 @@ permissions: {}
 
 jobs:
   deploy:
-    name: Update GitOps deployment
+    name: Update GitOps deployment for ${{ matrix.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: ${{ inputs.environment }}
+      name: ${{ matrix.environment }}
       url: ${{ vars.SITE_URL }}
     permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.environments) }}
     concurrency:
       group: landscape-promotion
       queue: max
@@ -47,5 +47,5 @@ jobs:
         with:
           token: ${{ steps.gitops-token.outputs.token }}
           environment: ${{ vars.GITOPS_ENVIRONMENT_PREFIX }}/docs
-          chart-name: ${{ inputs.environment }}
-          image-version: ${{ inputs.image-tag }}
+          chart-name: ${{ matrix.environment }}
+          image-version: build-${{ github.sha }}-${{ matrix.commit }}

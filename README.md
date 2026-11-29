@@ -36,11 +36,11 @@ npm start
 
 The [CI/CD pipeline](.github/workflows/pipeline.yaml) validates the selected sites independently. A shared website build or delivery change selects all three. **Run workflow** selects one environment or `all` directly.
 
-Each delivery checks formatting, lint, types, and the static build against the selected project's docs. Normal website and manual runs check out the project's default branch. A source dispatch checks out its `after` commit. Publishing uses the exact docs commit the build checked out. Pushes, source dispatches, and manual runs from `main` publish to `ghcr.io/kode-blox/<project>/docs` with the tag `build-<website-sha>-<docs-sha>`. Delivery completes at the GitOps commit.
+The build stage checks formatting, lint, types, and the static export for each selected site. Normal website and manual runs check out the project's default branch. A source dispatch checks out its `after` commit. Pushes, source dispatches, and manual runs from `main` publish after all selected builds pass, using the exact docs commit each build checked out. Each image goes to `ghcr.io/kode-blox/website/<site>` with the tag `build-<website-sha>-<docs-sha>`. Landscape updates start after all selected images publish successfully. Delivery completes at the GitOps commit.
 
 Publishing queues by site. Landscape tag updates share a queue across website runs. The queues order jobs by when they arrive, so an older run can reach Deploy after a newer one. Other repositories have their own GitHub Actions queues.
 
-Before enabling delivery, grant the website repository write access to the three existing GHCR packages. Set `GITOPS_APP_CLIENT_ID` as a repository variable and `GITOPS_APP_PRIVATE_KEY` as a repository secret.
+Set `GITOPS_APP_CLIENT_ID` as a repository variable and `GITOPS_APP_PRIVATE_KEY` as a repository secret.
 
 Set the repository variable `GITOPS_ENVIRONMENT_PREFIX` to `hetzner-fsn1-dc4-prod`. Deploy appends `/docs` to select the Landscape environment and uses the selected GitHub Environment name as the chart name.
 
@@ -52,7 +52,11 @@ Configure the following GitHub Environments with `main` as the deployment branch
 | `kflared`    | `https://kflared.kodeblox.com`    | KFlared Docs    | Documentation for the KFlared Cloudflare Tunnel controller |
 | `autodidact` | `https://autodidact.kodeblox.com` | AutoDidact Docs | Documentation for the AutoDidact course reader             |
 
-Coordinate the cutover with the existing project-level docs publishers so each chart has one writer.
+### First publish and cutover
+
+1. Publish the initial images outside the delivery pipeline using the [Publish build context and tag format](.github/workflows/prepare-documentation.yaml). For a command-line publish, set the `org.opencontainers.image.source` label to `https://github.com/kode-blox/website`. Confirm the new packages are linked to the website repository and grant it Actions write access if needed. [GHCR publishing and labels](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images)
+2. Make the packages public for anonymous pulls or set up authenticated pulls. Verify that Landscape can pull each exact new tag. [GHCR visibility and access](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility#about-setting-visibility-and-access-permissions-for-packages)
+3. Pause the project-level docs publishers and let in-flight deliveries finish. Switch each chart's `staticSites.image.repository` and `staticSites.image.tag` together in a single Landscape commit. Run the website delivery pipeline after that commit lands.
 
 ### Source repository dispatch
 

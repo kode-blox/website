@@ -3,49 +3,40 @@ name: Prepare Documentation
 on:
   workflow_call:
     inputs:
-      environment:
-        description: Site GitHub Environment and documentation profile
+      environments:
+        description: JSON list of selected GitHub Environments and documentation commits
         required: true
         type: string
-      source-revision:
-        description: Validated documentation commit SHA
-        required: true
-        type: string
-    outputs:
-      image-tag:
-        description: Published image tag for the selected documentation site
-        value: ${{ jobs.publish-image.outputs.image-tag }}
 
 permissions: {}
 
 jobs:
-  publish-image:
-    name: Publish documentation image
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch')
+  publish-images:
+    name: Publish ${{ matrix.environment }} image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
-      name: ${{ inputs.environment }}
+      name: ${{ matrix.environment }}
       url: ${{ vars.SITE_URL }}
     concurrency:
-      group: publish-${{ inputs.environment }}
+      group: publish-${{ matrix.environment }}
       queue: max
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.environments) }}
     env:
-      IMAGE_TAG: build-${{ github.sha }}-${{ inputs.source-revision }}
-    outputs:
-      image-tag: ${{ steps.image.outputs.image-reference != '' && env.IMAGE_TAG || '' }}
+      IMAGE_TAG: build-${{ github.sha }}-${{ matrix.commit }}
 
     steps:
       - name: Checkout project documentation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: kode-blox/${{ inputs.environment }}
-          ref: ${{ inputs.source-revision }}
+          repository: kode-blox/${{ matrix.environment }}
+          ref: ${{ matrix.commit }}
           path: project-docs
           persist-credentials: false
           sparse-checkout: |
@@ -59,21 +50,20 @@ jobs:
           cp -R project-docs/docs/content/docs "$RUNNER_TEMP/project-docs/content/"
           cp -R project-docs/docs/public "$RUNNER_TEMP/project-docs/"
 
-      - id: image
-        name: Build and publish the site image
+      - name: Build and publish the site image
         uses: SayakMukhopadhyay/github-actions/image-build-push@v1
         with:
           tag: ${{ env.IMAGE_TAG }}
           version: ${{ env.IMAGE_TAG }}
           registry: ghcr.io
-          image-repository: kode-blox/${{ inputs.environment }}
-          component: docs
+          image-repository: kode-blox/website
+          component: ${{ matrix.environment }}
           username: ${{ github.actor }}
           password: ${{ github.token }}
           build-contexts: |
             project-docs=${{ runner.temp }}/project-docs
           build-args: |
-            DOCS_SITE=${{ inputs.environment }}
+            DOCS_SITE=${{ matrix.environment }}
             DOCS_IMAGE_TITLE=${{ vars.SITE_TITLE }}
             DOCS_IMAGE_DESCRIPTION=${{ vars.SITE_DESCRIPTION }}
             DOCS_IMAGE_URL=${{ vars.SITE_URL }}

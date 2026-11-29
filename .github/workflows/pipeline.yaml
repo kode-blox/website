@@ -37,20 +37,15 @@ jobs:
     uses: $/.github/workflows/detect-delivery-changes.yaml
 
   deliver-documentation:
-    name: Deliver Documentation (${{ matrix.environment }})
+    name: Deliver Documentation
     if: needs.detect-delivery-changes.outputs.environments != '[]'
     needs:
       - detect-delivery-changes
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: ${{ fromJSON(needs.detect-delivery-changes.outputs.environments) }}
     permissions:
       contents: read
       packages: write
     uses: $/.github/workflows/deliver-documentation.yaml
     with:
-      environment: ${{ matrix.environment }}
-      source-sha: ${{ github.event.client_payload.after }}
+      environments: ${{ needs.detect-delivery-changes.outputs.environments }}
     secrets:
       GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
