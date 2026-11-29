@@ -40,13 +40,17 @@ Each delivery checks formatting, lint, types, and the static build against the s
 
 Publishing queues by site. Landscape tag updates share a queue across website runs. The queues order jobs by when they arrive, so an older run can reach Deploy after a newer one. Other repositories have their own GitHub Actions queues.
 
-Before enabling delivery, grant the website repository write access to the three existing GHCR packages. Set `GITOPS_APP_CLIENT_ID` as a repository variable and `GITOPS_APP_PRIVATE_KEY` as a repository secret. Configure the following GitHub Environments with `main` as the deployment branch and set `GITOPS_ENVIRONMENT` to `hetzner-fsn1-dc4-prod/docs` in each.
+Before enabling delivery, grant the website repository write access to the three existing GHCR packages. Set `GITOPS_APP_CLIENT_ID` as a repository variable and `GITOPS_APP_PRIVATE_KEY` as a repository secret.
 
-| Environment  | `SITE_URL`                        | `SITE_TITLE`    | `SITE_DESCRIPTION`                                         | `GITOPS_CHART_NAME` |
-| ------------ | --------------------------------- | --------------- | ---------------------------------------------------------- | ------------------- |
-| `golfs`      | `https://golfs.kodeblox.com`      | GOLFS Docs      | Documentation for the GOLFS Git LFS server                 | `golfs`             |
-| `kflared`    | `https://kflared.kodeblox.com`    | KFlared Docs    | Documentation for the KFlared Cloudflare Tunnel controller | `kflared`           |
-| `autodidact` | `https://autodidact.kodeblox.com` | AutoDidact Docs | Documentation for the AutoDidact course reader             | `autodidact`        |
+Set the repository variable `GITOPS_ENVIRONMENT_PREFIX` to `hetzner-fsn1-dc4-prod`. Deploy appends `/docs` to select the Landscape environment and uses the selected GitHub Environment name as the chart name.
+
+Configure the following GitHub Environments with `main` as the deployment branch.
+
+| Environment  | `SITE_URL`                        | `SITE_TITLE`    | `SITE_DESCRIPTION`                                         |
+| ------------ | --------------------------------- | --------------- | ---------------------------------------------------------- |
+| `golfs`      | `https://golfs.kodeblox.com`      | GOLFS Docs      | Documentation for the GOLFS Git LFS server                 |
+| `kflared`    | `https://kflared.kodeblox.com`    | KFlared Docs    | Documentation for the KFlared Cloudflare Tunnel controller |
+| `autodidact` | `https://autodidact.kodeblox.com` | AutoDidact Docs | Documentation for the AutoDidact course reader             |
 
 Coordinate the cutover with the existing project-level docs publishers so each chart has one writer.
 
