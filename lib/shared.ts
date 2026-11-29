@@ -1,14 +1,14 @@
 import { createGetUrl } from 'fumadocs-core/source';
+import { getSiteProfile, siteId } from './profiles';
 
-export const appName = 'My App';
-export const docsRoute = '/docs';
+export const appName = getSiteProfile().name;
+export const docsRoute = '';
 export const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';
 
-// fill this with your actual GitHub info, for example:
 export const gitConfig = {
-  user: 'fuma-nama',
-  repo: 'fumadocs',
+  user: 'kode-blox',
+  repo: siteId(),
   branch: 'main',
 };
 

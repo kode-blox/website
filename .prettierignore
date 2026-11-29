@@ -1,0 +1,14 @@
+# Generated files and installed dependencies
+**/.next/
+**/.source/
+**/out/
+**/node_modules/
+**/next-env.d.ts
+
+# Preserve canonical licence text verbatim
+LICENSE-*.md
+
+# Site content and assets
+/content/
+
+tsconfig.tsbuildinfo

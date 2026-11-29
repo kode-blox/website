@@ -1,47 +1,37 @@
-# website
+# KodeBlox
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+One Next.js and Fumadocs app builds a standalone docs site for each project. Each project owns its Markdown, sidebar metadata, and public assets.
 
-It is a Next.js app with [Static Export](https://nextjs.org/docs/app/guides/static-exports) configured.
+| Site                                               | `DOCS_SITE`  |
+| -------------------------------------------------- | ------------ |
+| [GOLFS Docs](https://golfs.kodeblox.com)           | `golfs`      |
+| [KFlared Docs](https://kflared.kodeblox.com)       | `kflared`    |
+| [AutoDidact Docs](https://autodidact.kodeblox.com) | `autodidact` |
 
-Run development server:
+## Local development
 
-```bash
+Use npm and the Node.js version in `.nvmrc`. Keep the selected project checkout next to `website`, as under `I:\Personal\kodeblox`. Set `DOCS_SITE` in your shell, IDE run configuration, or root `.env.local` file. For example, put `DOCS_SITE=golfs` in `.env.local`.
+
+```console
+npm ci
 npm run dev
-# or
-pnpm dev
-# or
-yarn dev
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+Open [the local docs](http://localhost:3000). Edit pages and `meta.json` in the project's `docs/content/docs/` and assets in its `docs/public/`. Next links the ignored root `public/` directory to the selected project's assets.
 
-## Explore
+Use root-relative URLs such as `/architecture` for links between published docs pages. The same URLs work in the rendered site and the served Markdown export.
 
-In the project, you can see:
+Use one active profile per checkout. Stop dev before switching profiles, type-checking, or building because these commands share `public/`, `.source/`, and `.next/`.
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+```console
+npm run lint
+npm run types:check
+npm run build
+npm start
+```
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+`npm start` serves the latest static export from `out/`. Each build replaces that export with the selected site's output.
 
-### Fumadocs MDX
+## CI
 
-Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
-
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
-
-## Learn More
-
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+The [validation workflow](.github/workflows/docs.yaml) builds each profile in a separate job with its project checkout. It takes the docs from each project's default branch. Run it manually to validate source changes between website commits.
