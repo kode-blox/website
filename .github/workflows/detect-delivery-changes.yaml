@@ -1,0 +1,127 @@
+name: Detect Delivery Changes
+
+on:
+  workflow_call:
+    outputs:
+      environments:
+        description: JSON list of selected GitHub Environments
+        value: ${{ jobs.detect-changes.outputs.environments }}
+
+permissions: {}
+
+jobs:
+  detect-changes:
+    name: Detect delivery changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      environments: ${{ steps.selection.outputs.environments }}
+
+    steps:
+      - name: Checkout event commit history
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          fetch-tags: false
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/detect-delivery-changes.yaml
+            .github/scripts/Resolve-DeliveryEventRange.ps1
+          sparse-checkout-cone-mode: false
+
+      - id: event-range
+        name: Resolve event range
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./.github/scripts/Resolve-DeliveryEventRange.ps1
+
+      - id: shared
+        name: Detect shared delivery changes
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: SayakMukhopadhyay/github-actions/is-file-changed@v1
+        with:
+          base-ref: ${{ steps.event-range.outputs.base-ref }}
+          head-ref: ${{ steps.event-range.outputs.head-ref }}
+          pattern: '^(?:\.github/(?:scripts/Resolve-DeliveryEventRange\.ps1|workflows/(?:deploy|detect-delivery-changes|deliver-documentation|pipeline|prepare-documentation)\.yaml)|\.dockerignore|\.nvmrc|\.prettier(?:ignore|rc\.json)|Dockerfile|nginx\.conf|package(?:-lock)?\.json|(?:eslint|next|postcss)\.config\.js|source\.config\.ts|tsconfig\.json|(?:app|components|lib)/.+)$'
+
+      - id: source-push
+        name: Validate source push
+        if: github.event_name == 'repository_dispatch'
+        shell: pwsh
+        env:
+          SOURCE_PROJECT: ${{ github.event.client_payload.project }}
+          SOURCE_BEFORE: ${{ github.event.client_payload.before }}
+          SOURCE_AFTER: ${{ github.event.client_payload.after }}
+        run: |
+          $repositories = @{
+            golfs = 'kode-blox/golfs'
+            kflared = 'kode-blox/kflared'
+            autodidact = 'kode-blox/autodidact'
+          }
+          if ($env:SOURCE_PROJECT -cnotin $repositories.Keys) {
+            throw 'Expected a source project of golfs, kflared, or autodidact.'
+          }
+          if ($env:SOURCE_BEFORE -cnotmatch '^[0-9a-f]{40}$' -or
+              $env:SOURCE_AFTER -cnotmatch '^[0-9a-f]{40}$' -or $env:SOURCE_AFTER -match '^0{40}$') {
+            throw 'Expected full before and after commit SHAs from a source push.'
+          }
+          "repository=$($repositories[$env:SOURCE_PROJECT])" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout source push
+        if: github.event_name == 'repository_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.source-push.outputs.repository }}
+          ref: ${{ github.event.client_payload.after }}
+          path: project-docs
+          persist-credentials: false
+          sparse-checkout: |
+            docs/content/docs
+            docs/public
+
+      - id: source-changes
+        name: Detect source documentation changes
+        if: github.event_name == 'repository_dispatch'
+        shell: pwsh
+        working-directory: project-docs
+        env:
+          SOURCE_BEFORE: ${{ github.event.client_payload.before }}
+          SOURCE_AFTER: ${{ github.event.client_payload.after }}
+        run: |
+          $before = $env:SOURCE_BEFORE
+          if ($before -match '^0{40}$') {
+            $before = @() | git hash-object -t tree --stdin
+          } else {
+            git fetch --no-tags --depth=1 origin $before
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $changedPaths = @(git diff --name-only $before $env:SOURCE_AFTER -- docs/content/docs/ docs/public/)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "changed=$(($changedPaths.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - id: selection
+        name: Select delivery environments
+        shell: pwsh
+        env:
+          REQUESTED_ENVIRONMENT: ${{ github.event.inputs.environment }}
+          SHARED_CHANGED: ${{ steps.shared.outputs.changed }}
+          SOURCE_PROJECT: ${{ github.event.client_payload.project }}
+          SOURCE_CHANGED: ${{ steps.source-changes.outputs.changed }}
+        run: |
+          $selected = @(foreach ($environment in @('golfs', 'kflared', 'autodidact')) {
+            if ($env:REQUESTED_ENVIRONMENT -in @('all', $environment) -or
+                $env:SHARED_CHANGED -eq 'true' -or
+                ($env:SOURCE_CHANGED -eq 'true' -and $env:SOURCE_PROJECT -ceq $environment)) {
+              $environment
+            }
+          })
+          "environments=$(ConvertTo-Json -InputObject $selected -Compress)" >> $env:GITHUB_OUTPUT

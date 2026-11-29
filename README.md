@@ -32,6 +32,37 @@ npm start
 
 `npm start` serves the latest static export from `out/`. Each build replaces that export with the selected site's output.
 
-## CI
+## CI and delivery
 
-The [validation workflow](.github/workflows/docs.yaml) builds each profile in a separate job with its project checkout. It takes the docs from each project's default branch. Run it manually to validate source changes between website commits.
+The [CI/CD pipeline](.github/workflows/pipeline.yaml) validates the selected sites independently. A shared website build or delivery change selects all three. **Run workflow** selects one environment or `all` directly.
+
+Each delivery checks formatting, lint, types, and the static build against the selected project's docs. Normal website and manual runs check out the project's default branch. A source dispatch checks out its `after` commit. Publishing uses the exact docs commit the build checked out. Pushes, source dispatches, and manual runs from `main` publish to `ghcr.io/kode-blox/<project>/docs` with the tag `build-<website-sha>-<docs-sha>`. Delivery completes at the GitOps commit.
+
+Publishing queues by site. Landscape tag updates share a queue across website runs. The queues order jobs by when they arrive, so an older run can reach Deploy after a newer one. Other repositories have their own GitHub Actions queues.
+
+Before enabling delivery, grant the website repository write access to the three existing GHCR packages. Set `GITOPS_APP_CLIENT_ID` as a repository variable and `GITOPS_APP_PRIVATE_KEY` as a repository secret. Configure the following GitHub Environments with `main` as the deployment branch and set `GITOPS_ENVIRONMENT` to `hetzner-fsn1-dc4-prod/docs` in each.
+
+| Environment  | `SITE_URL`                        | `SITE_TITLE`    | `SITE_DESCRIPTION`                                         | `GITOPS_CHART_NAME` |
+| ------------ | --------------------------------- | --------------- | ---------------------------------------------------------- | ------------------- |
+| `golfs`      | `https://golfs.kodeblox.com`      | GOLFS Docs      | Documentation for the GOLFS Git LFS server                 | `golfs`             |
+| `kflared`    | `https://kflared.kodeblox.com`    | KFlared Docs    | Documentation for the KFlared Cloudflare Tunnel controller | `kflared`           |
+| `autodidact` | `https://autodidact.kodeblox.com` | AutoDidact Docs | Documentation for the AutoDidact course reader             | `autodidact`        |
+
+Coordinate the cutover with the existing project-level docs publishers so each chart has one writer.
+
+### Source repository dispatch
+
+The source-side workflow can notify the website on pushes to the project's default branch. The website workflow must be present on its default branch, `main`. Send a [repository dispatch](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) to `POST /repos/kode-blox/website/dispatches` with this body.
+
+```json
+{
+  "event_type": "docs-source-push",
+  "client_payload": {
+    "project": "golfs",
+    "before": "<source push before SHA>",
+    "after": "<source push after SHA>"
+  }
+}
+```
+
+Use `golfs`, `kflared`, or `autodidact` and the full SHAs from that push. The website compares the two commits in the corresponding canonical repo and selects the site if `docs/content/docs/` or `docs/public/` changed. The GitHub App installation token used to send the event needs **Contents: write** on the website repository. Source-side dispatch and App access still need configuration.

@@ -1,16 +1,23 @@
 {
   "name": "website",
   "type": "module",
-  "version": "0.0.59",
+  "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=26.3.0"
+  },
   "scripts": {
     "build": "next build",
     "dev": "next dev",
     "start": "serve out",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint",
+    "lint:fix": "eslint . --cache --fix",
     "format": "prettier . --write",
     "format:check": "prettier . --check"
+  },
+  "allowScripts": {
+    "esbuild": true
   },
   "dependencies": {
     "cn": "^0.5.2",

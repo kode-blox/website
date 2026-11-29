@@ -1,0 +1,105 @@
+name: Deliver Documentation
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Site GitHub Environment and documentation profile
+        required: true
+        type: string
+      source-sha:
+        description: Exact documentation commit SHA
+        required: false
+        type: string
+    secrets:
+      GITOPS_APP_PRIVATE_KEY:
+        description: GitHub App private key used to update the GitOps repository
+        required: true
+
+permissions: {}
+
+jobs:
+  build-documentation:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      source-revision: ${{ steps.docs.outputs.commit }}
+    env:
+      DOCS_SITE: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: website
+
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: website
+          persist-credentials: false
+
+      - id: docs
+        name: Checkout project documentation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kode-blox/${{ inputs.environment }}
+          ref: ${{ inputs.source-sha }}
+          path: ${{ inputs.environment }}
+          persist-credentials: false
+          sparse-checkout: |
+            docs/content/docs
+            docs/public
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: website/.nvmrc
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint source
+        run: npm run lint
+
+      - name: Check TypeScript
+        run: npm run types:check
+
+      - name: Build site
+        run: npm run build
+
+      - name: Validate generated site
+        uses: SayakMukhopadhyay/github-actions/validate-static-site@v1
+        with:
+          path: website/out
+
+  prepare-documentation:
+    name: Prepare Documentation
+    needs:
+      - build-documentation
+    permissions:
+      contents: read
+      packages: write
+    uses: $/.github/workflows/prepare-documentation.yaml
+    with:
+      environment: ${{ inputs.environment }}
+      source-revision: ${{ needs.build-documentation.outputs.source-revision }}
+
+  deploy-documentation:
+    name: Deploy Documentation
+    if: needs.prepare-documentation.outputs.image-tag != ''
+    needs:
+      - prepare-documentation
+    permissions: {}
+    uses: $/.github/workflows/deploy.yaml
+    with:
+      environment: ${{ inputs.environment }}
+      image-tag: ${{ needs.prepare-documentation.outputs.image-tag }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

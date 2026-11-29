@@ -1,0 +1,12 @@
+**
+
+!package.json
+!package-lock.json
+!tsconfig.json
+!source.config.ts
+!next.config.js
+!postcss.config.js
+!nginx.conf
+!app/
+!components/
+!lib/

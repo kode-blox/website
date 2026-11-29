@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Site environment to deliver
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - golfs
+          - kflared
+          - autodidact
+  repository_dispatch:
+    types:
+      - docs-source-push
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect-delivery-changes:
+    name: Detect Delivery Changes
+    permissions:
+      contents: read
+    uses: $/.github/workflows/detect-delivery-changes.yaml
+
+  deliver-documentation:
+    name: Deliver Documentation (${{ matrix.environment }})
+    if: needs.detect-delivery-changes.outputs.environments != '[]'
+    needs:
+      - detect-delivery-changes
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJSON(needs.detect-delivery-changes.outputs.environments) }}
+    permissions:
+      contents: read
+      packages: write
+    uses: $/.github/workflows/deliver-documentation.yaml
+    with:
+      environment: ${{ matrix.environment }}
+      source-sha: ${{ github.event.client_payload.after }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
