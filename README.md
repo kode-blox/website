@@ -67,4 +67,4 @@ The source-side workflow notifies the website on pushes to the project's default
 }
 ```
 
-Use `golfs`, `kflared`, or `autodidact` and the full SHAs from that push. The website compares the two commits in the corresponding canonical repo and selects the site if `docs/` changed. The GitHub App installation token used to send the event needs **Contents: write** on the website repository. Source-side dispatch and App access still need configuration.
+Use `golfs`, `kflared`, or `autodidact` and the full SHAs from that push. The website compares the two commits in the corresponding canonical repo and selects the site if `docs/` changed. The GitHub App installation token used to send the event needs **Contents: write** on the website repository.
