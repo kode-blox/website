@@ -228,6 +228,7 @@ dist
 AgentNotes/
 
 # Documentation application artifacts
+/content
 /public
 .source/
 next-env.d.ts

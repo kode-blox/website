@@ -19,6 +19,8 @@ npm run dev
 
 Open the local URL printed by Next. To run several profiles at once, set a different `DOCS_SITE` in each terminal and run `npm run dev`. With no port configured, Next chooses an available port starting at 3000. Each profile has its own dev output and Fumadocs index, and edits to shared code update all active profiles.
 
+`npm run dev` links the selected project's `docs/` into the website checkout at `content/<profile>/`. You can browse the Markdown, MDX, and assets there in your editor. Edits through the link update the source project checkout. Git ignores `content/`, and static exports read the project checkout directly.
+
 Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`. Development serves assets from the selected project. For static exports, Next links the ignored root `public/` directory to that project's assets.
 
 Use root-relative URLs such as `/architecture` for links between published docs pages. The same URLs work in the rendered site and the served Markdown export.
