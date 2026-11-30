@@ -1,5 +1,6 @@
 # Generated files and installed dependencies
 **/.next/
+**/.next-local/
 **/.source/
 **/out/
 **/node_modules/

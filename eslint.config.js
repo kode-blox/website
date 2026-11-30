@@ -6,7 +6,7 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypeScript,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', '.source/**']),
+  globalIgnores(['.next/**', '.next-local/**', 'out/**', 'build/**', 'next-env.d.ts', '.source/**']),
   eslintConfigPrettier,
 ]);
 

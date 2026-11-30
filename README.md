@@ -17,11 +17,13 @@ npm ci
 npm run dev
 ```
 
-Open [the local docs](http://localhost:3000). Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`. Next links the ignored root `public/` directory to the selected project's assets.
+Open the local URL printed by Next. To run several profiles at once, set a different `DOCS_SITE` in each terminal and run `npm run dev`. With no port configured, Next chooses an available port starting at 3000. Each profile has its own dev output and Fumadocs index, and edits to shared code update all active profiles.
+
+Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`. Development serves assets from the selected project. For static exports, Next links the ignored root `public/` directory to that project's assets.
 
 Use root-relative URLs such as `/architecture` for links between published docs pages. The same URLs work in the rendered site and the served Markdown export.
 
-Use one active profile per checkout. Stop dev before switching profiles, type-checking, or building because these commands share `public/`, `.source/`, and `.next/`.
+Run the static export and type check for one profile at a time.
 
 ```console
 npm run lint

@@ -231,3 +231,4 @@ AgentNotes/
 /public
 .source/
 next-env.d.ts
+.next-local/
