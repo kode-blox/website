@@ -1,5 +1,5 @@
 import { createGetUrl } from 'fumadocs-core/source';
-import { getSiteProfile, siteId } from './profiles';
+import { getSiteProfile, siteId } from '@/lib/profiles';
 
 export const appName = getSiteProfile().name;
 export const docsRoute = '';
