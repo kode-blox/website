@@ -18,8 +18,7 @@ COPY --chown=node:node next.config.js postcss.config.js source.config.ts tsconfi
 COPY --chown=node:node app/ app/
 COPY --chown=node:node components/ components/
 COPY --chown=node:node lib/ lib/
-COPY --from=project-docs --chown=node:node content/docs/ /home/node/workspace/${DOCS_SITE}/docs/content/docs/
-COPY --from=project-docs --chown=node:node public/ /home/node/workspace/${DOCS_SITE}/docs/public/
+COPY --from=project-docs --chown=node:node . /home/node/workspace/${DOCS_SITE}/docs/
 
 RUN npm run build
 

@@ -39,16 +39,11 @@ jobs:
           ref: ${{ matrix.commit }}
           path: project-docs
           persist-credentials: false
-          sparse-checkout: |
-            docs/content/docs
-            docs/public
+          sparse-checkout: docs
 
       - name: Prepare documentation build context
         shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/project-docs/content"
-          cp -R project-docs/docs/content/docs "$RUNNER_TEMP/project-docs/content/"
-          cp -R project-docs/docs/public "$RUNNER_TEMP/project-docs/"
+        run: cp -R project-docs/docs "$RUNNER_TEMP/project-docs"
 
       - name: Build and publish the site image
         uses: SayakMukhopadhyay/github-actions/image-build-push@v1

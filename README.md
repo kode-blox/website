@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local docs](http://localhost:3000). Edit pages and `meta.json` in the project's `docs/content/docs/` and assets in its `docs/public/`. Next links the ignored root `public/` directory to the selected project's assets.
+Open [the local docs](http://localhost:3000). Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`. Next links the ignored root `public/` directory to the selected project's assets.
 
 Use root-relative URLs such as `/architecture` for links between published docs pages. The same URLs work in the rendered site and the served Markdown export.
 
@@ -54,13 +54,13 @@ Configure the following GitHub Environments with `main` as the deployment branch
 
 ### First publish and cutover
 
-1. Publish the initial images outside the delivery pipeline using the [Publish build context and tag format](.github/workflows/prepare-documentation.yaml). For a command-line publish, set the `org.opencontainers.image.source` label to `https://github.com/kode-blox/website`. Confirm the new packages are linked to the website repository and grant it Actions write access if needed. [GHCR publishing and labels](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images)
+1. Publish the initial images outside the delivery pipeline using the project's `docs/` as the `project-docs` build context and the [Publish tag format](.github/workflows/prepare-documentation.yaml). For a command-line publish, set the `org.opencontainers.image.source` label to `https://github.com/kode-blox/website`. Confirm the new packages are linked to the website repository and grant it Actions write access if needed. [GHCR publishing and labels](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images)
 2. Make the packages public for anonymous pulls or set up authenticated pulls. Verify that Landscape can pull each exact new tag. [GHCR visibility and access](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility#about-setting-visibility-and-access-permissions-for-packages)
 3. Pause the project-level docs publishers and let in-flight deliveries finish. Switch each chart's `staticSites.image.repository` and `staticSites.image.tag` together in a single Landscape commit. Run the website delivery pipeline after that commit lands.
 
 ### Source repository dispatch
 
-The source-side workflow can notify the website on pushes to the project's default branch. The website workflow must be present on its default branch, `main`. Send a [repository dispatch](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) to `POST /repos/kode-blox/website/dispatches` with this body.
+The source-side workflow notifies the website on pushes to the project's default branch that match `docs/**`. The website workflow must be present on its default branch, `main`. Send a [repository dispatch](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) to `POST /repos/kode-blox/website/dispatches` with this body.
 
 ```json
 {
@@ -73,4 +73,4 @@ The source-side workflow can notify the website on pushes to the project's defau
 }
 ```
 
-Use `golfs`, `kflared`, or `autodidact` and the full SHAs from that push. The website compares the two commits in the corresponding canonical repo and selects the site if `docs/content/docs/` or `docs/public/` changed. The GitHub App installation token used to send the event needs **Contents: write** on the website repository. Source-side dispatch and App access still need configuration.
+Use `golfs`, `kflared`, or `autodidact` and the full SHAs from that push. The website compares the two commits in the corresponding canonical repo and selects the site if `docs/` changed. The GitHub App installation token used to send the event needs **Contents: write** on the website repository. Source-side dispatch and App access still need configuration.

@@ -83,9 +83,7 @@ jobs:
           ref: ${{ github.event.client_payload.after }}
           path: project-docs
           persist-credentials: false
-          sparse-checkout: |
-            docs/content/docs
-            docs/public
+          sparse-checkout: docs
 
       - id: source-changes
         name: Detect source documentation changes
@@ -104,7 +102,7 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          $changedPaths = @(git diff --name-only $before $env:SOURCE_AFTER -- docs/content/docs/ docs/public/)
+          $changedPaths = @(git diff --name-only $before $env:SOURCE_AFTER -- docs/)
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "changed=$(($changedPaths.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
 
