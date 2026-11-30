@@ -3,6 +3,7 @@ interface SiteProfile {
   description: string;
   url: string;
   startPage: string;
+  architecturePage: string;
 }
 
 const profiles = {
@@ -11,18 +12,21 @@ const profiles = {
     description: 'Documentation for the GOLFS Git LFS server.',
     url: 'https://golfs.kodeblox.com',
     startPage: '/installation',
+    architecturePage: '/architecture',
   },
   kflared: {
     name: 'KFlared Docs',
     description: 'Documentation for the KFlared Gateway controller for Cloudflare Tunnel.',
     url: 'https://kflared.kodeblox.com',
     startPage: '/installation',
+    architecturePage: '/architecture',
   },
   autodidact: {
     name: 'AutoDidact Docs',
     description: 'Documentation for the AutoDidact course reader.',
     url: 'https://autodidact.kodeblox.com',
     startPage: '/self-hosting',
+    architecturePage: '/architecture',
   },
 } satisfies Record<string, SiteProfile>;
 
