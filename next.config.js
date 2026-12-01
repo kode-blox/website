@@ -23,52 +23,6 @@ const websiteDir = fileURLToPath(new URL('./', import.meta.url));
 const exportRoot = fileURLToPath(new URL('../', import.meta.url));
 const copyMarker = '.kodeblox-dev-docs';
 
-/** @param {string} docsDir */
-function linkExportAssets(docsDir) {
-  const publicPath = resolve(websiteDir, 'public');
-  const profilePublic = realpathSync(resolve(docsDir, 'public'));
-  const existing = lstatSync(publicPath, { throwIfNoEntry: false });
-
-  if (existing && !existing.isSymbolicLink()) {
-    throw new Error('Move the old generated root public directory so Next can link the selected project assets.');
-  }
-
-  if (!existing || readlinkSync(publicPath) !== profilePublic) {
-    if (existing) unlinkSync(publicPath);
-    symlinkSync(profilePublic, publicPath, 'junction');
-  }
-}
-
-/** @param {string} phase */
-export default function config(phase) {
-  const profile = siteId();
-  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
-  const copiedDocs = copyDocs(websiteDir, profile, isDev ? 'dev' : 'build');
-
-  if (!isDev) {
-    linkExportAssets(copiedDocs);
-    return createMDX()({ output: 'export', turbopack: { root: exportRoot }, reactStrictMode: true });
-  }
-
-  const outDir = `.source/${profile}`;
-  const sourceEntry = `./${outDir}/server.ts`;
-
-  return createMDX({ configPath: 'source.dev.config.ts', outDir })({
-    distDir: `.next-local/${profile}`,
-    pageExtensions: ['dev.ts', 'mdx', 'md', 'jsx', 'js', 'tsx', 'ts'],
-    turbopack: {
-      root: websiteDir,
-      resolveAlias: { '@/.source/server': sourceEntry },
-    },
-    webpack(config) {
-      config.resolve.alias['@/.source/server'] = fileURLToPath(new URL(sourceEntry, import.meta.url));
-      return config;
-    },
-    experimental: { strictRouteTypes: true },
-    reactStrictMode: true,
-  });
-}
-
 function readDocsDirectory(websiteDir, profile, mode) {
   const localConfigPath = resolve(websiteDir, 'docs.local.json');
   const hasLocalConfig = lstatSync(localConfigPath, { throwIfNoEntry: false }) !== undefined;
@@ -93,9 +47,10 @@ function readDocsDirectory(websiteDir, profile, mode) {
   const directory = resolve(websiteDir, mapping);
   if (!statSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
     throw new Error(
-      `The ${profile} entry in ${configPath} must point to an existing docs directory. Resolved ${directory}.`,
+        `The ${profile} entry in ${configPath} must point to an existing docs directory. Resolved ${directory}.`,
     );
   }
+  
   return directory;
 }
 
@@ -138,13 +93,10 @@ function copyDocs(websiteDir, profile, mode) {
     writeFileSync(resolve(staging, copyMarker), '', { flag: 'wx' });
 
     const existing = lstatSync(destination, { throwIfNoEntry: false });
-    if (mode === 'dev' && existing?.isSymbolicLink()) {
-      // Older dev runs placed a junction here.
-      unlinkSync(destination);
-    } else if (existing) {
+    if (existing) {
       if (
-        !existing.isDirectory() ||
-        !lstatSync(resolve(destination, copyMarker), { throwIfNoEntry: false })?.isFile()
+          !existing.isDirectory() ||
+          !lstatSync(resolve(destination, copyMarker), { throwIfNoEntry: false })?.isFile()
       ) {
         throw new Error(`Move ${destination} so Next.js can install its generated docs copy.`);
       }
@@ -157,4 +109,49 @@ function copyDocs(websiteDir, profile, mode) {
   }
 
   return destination;
+}
+
+/** @param {string} docsDir */
+function linkExportAssets(docsDir) {
+  const publicPath = resolve(websiteDir, 'public');
+  const profilePublic = realpathSync(resolve(docsDir, 'public'));
+  const existing = lstatSync(publicPath, { throwIfNoEntry: false });
+
+  if (existing && !existing.isSymbolicLink()) {
+    throw new Error('Move the old generated root public directory so Next can link the selected project assets.');
+  }
+
+  if (!existing || readlinkSync(publicPath) !== profilePublic) {
+    if (existing) unlinkSync(publicPath);
+    symlinkSync(profilePublic, publicPath, 'junction');
+  }
+}
+
+/** @param {string} phase */
+export default function config(phase) {
+  const profile = siteId();
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+  const copiedDocs = copyDocs(websiteDir, profile, isDev ? 'dev' : 'build');
+
+  if (!isDev) {
+    linkExportAssets(copiedDocs);
+    return createMDX()({ output: 'export', turbopack: { root: exportRoot } });
+  }
+
+  const outDir = `.source/${profile}`;
+  const sourceEntry = `./${outDir}/server.ts`;
+
+  return createMDX({ configPath: 'source.dev.config.ts', outDir })({
+    distDir: `.next-local/${profile}`,
+    pageExtensions: ['dev.ts', 'mdx', 'md', 'jsx', 'js', 'tsx', 'ts'],
+    turbopack: {
+      root: websiteDir,
+      resolveAlias: { '@/.source/server': sourceEntry },
+    },
+    webpack(config) {
+      config.resolve.alias['@/.source/server'] = fileURLToPath(new URL(sourceEntry, import.meta.url));
+      return config;
+    },
+    experimental: { strictRouteTypes: true },
+  });
 }
