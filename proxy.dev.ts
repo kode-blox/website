@@ -3,9 +3,9 @@ import { realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { getContentType } from 'next/dist/server/serve-static';
 import { NextResponse, type NextRequest } from 'next/server';
-import { siteId } from './lib/profiles';
+import { docsDirectory } from './lib/profiles';
 
-const projectPublic = resolve(process.cwd(), '..', siteId(), 'docs', 'public');
+const projectPublic = resolve(process.cwd(), docsDirectory('dev'), 'public');
 const exportPublic = resolve(process.cwd(), 'public');
 
 async function publicFile(directory: string, segments: string[]) {

@@ -36,6 +36,10 @@ export function siteId(): keyof typeof profiles {
   throw new Error('Set DOCS_SITE to one of: ' + Object.keys(profiles).join(', '));
 }
 
+export function docsDirectory(mode: 'dev' | 'build', profile = siteId()) {
+  return mode === 'dev' ? `content/${profile}` : `.source/build-${profile}`;
+}
+
 export function getSiteProfile(): SiteProfile {
   return profiles[siteId()];
 }

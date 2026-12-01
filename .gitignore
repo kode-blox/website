@@ -228,6 +228,7 @@ dist
 AgentNotes/
 
 # Documentation application artifacts
+/docs.local.json
 /content
 /public
 .source/

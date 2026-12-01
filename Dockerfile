@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts
 
 ARG DOCS_SITE
 
-COPY --chown=node:node next.config.js postcss.config.js source.config.ts tsconfig.json ./
+COPY --chown=node:node docs.prod.json next.config.js postcss.config.js source.config.ts source.shared.ts tsconfig.json ./
 COPY --chown=node:node app/ app/
 COPY --chown=node:node components/ components/
 COPY --chown=node:node lib/ lib/

@@ -1,11 +1,4 @@
-import { defineDocs } from 'fumadocs-mdx/config';
-import { siteId } from './lib/profiles';
+import { docsDirectory } from './lib/profiles';
+import { createDocsCollection } from './source.shared';
 
-export const docs = defineDocs({
-  dir: `../${siteId()}/docs`,
-  docs: {
-    files: ['**/*.{md,mdx}', '!public/**'],
-    postprocess: { includeProcessedMarkdown: true },
-  },
-  meta: { files: ['**/meta.json', '!public/**'] },
-});
+export const docs = createDocsCollection(docsDirectory('build'));

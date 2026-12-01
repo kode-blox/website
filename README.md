@@ -10,7 +10,13 @@ One Next.js and Fumadocs app builds a standalone docs site for each project. Eac
 
 ## Local development
 
-Use npm and the Node.js version in `.nvmrc`. Keep the selected project checkout next to `website`, as under `I:\Personal\kodeblox`. Set `DOCS_SITE` in your shell, IDE run configuration, or root `.env.local` file. For example, put `DOCS_SITE=golfs` in `.env.local`.
+Use npm and the Node.js version in `.nvmrc`. For `npm run dev`, copy `docs.local.example.json` to `docs.local.json` in the website root and set each profile to the path of that project's `docs/` directory. Paths may be absolute or relative to the website root. Only the selected profile needs a path. Git ignores `docs.local.json`.
+
+```powershell
+Copy-Item docs.local.example.json docs.local.json
+```
+
+Set `DOCS_SITE` in your shell, IDE run configuration, or root `.env.local` file. For example, put `DOCS_SITE=golfs` in `.env.local`.
 
 ```console
 npm ci
@@ -19,13 +25,13 @@ npm run dev
 
 Open the local URL printed by Next. To run several profiles at once, set a different `DOCS_SITE` in each terminal and run `npm run dev`. With no port configured, Next chooses an available port starting at 3000. Each profile has its own dev output and Fumadocs index, and edits to shared code update all active profiles.
 
-`npm run dev` links the selected project's `docs/` into the website checkout at `content/<profile>/`. You can browse the Markdown, MDX, and assets there in your editor. Edits through the link update the source project checkout. Git ignores `content/`, and static exports read the project checkout directly.
+`npm run dev` copies the selected project's `docs/` into the ignored `content/<profile>/` directory in the website checkout. You can browse the copied Markdown, MDX, and assets there in your editor. Restart the dev server to refresh the copy after changing the source project docs.
 
-Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`. Development serves assets from the selected project. For static exports, Next links the ignored root `public/` directory to that project's assets.
+Keep Markdown, MDX, and `meta.json` directly under the project's `docs/`, with subdirectories for nested pages. Keep static assets in `docs/public/`.
 
 Use root-relative URLs such as `/architecture` for links between published docs pages. The same URLs work in the rendered site and the served Markdown export.
 
-Run the static export and type check for one profile at a time.
+Type checking and static exports use `docs.local.json` when it exists and fall back to `docs.prod.json` when it is absent. The tracked defaults match the checkout layout used by CI and Docker. Both commands copy the selected docs into the ignored `.source/build-<profile>/` directory. Next links the ignored root `public/` directory to that copy's assets. Run these commands for one build profile at a time.
 
 ```console
 npm run lint

@@ -3,7 +3,9 @@
 !package.json
 !package-lock.json
 !tsconfig.json
+!docs.prod.json
 !source.config.ts
+!source.shared.ts
 !next.config.js
 !postcss.config.js
 !nginx.conf
