@@ -3,10 +3,9 @@ import { realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { getContentType } from 'next/dist/server/serve-static';
 import { NextResponse, type NextRequest } from 'next/server';
-import { docsDirectory } from './lib/profiles';
+import { docsDirectory } from '@/lib/profiles';
 
 const projectPublic = resolve(process.cwd(), docsDirectory('dev'), 'public');
-const exportPublic = resolve(process.cwd(), 'public');
 
 async function publicFile(directory: string, segments: string[]) {
   try {
@@ -38,10 +37,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const file = await publicFile(projectPublic, segments);
-  if (!file) {
-    // A static build may have left public/ pointing at another profile.
-    return (await publicFile(exportPublic, segments)) ? new Response(null, { status: 404 }) : NextResponse.next();
-  }
+  if (!file) return NextResponse.next();
 
   return new Response(request.method === 'HEAD' ? null : await openAsBlob(file.path), {
     headers: {

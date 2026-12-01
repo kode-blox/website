@@ -2,7 +2,7 @@ import { Inter } from 'next/font/google';
 import type { Metadata } from 'next';
 import { Provider } from '@/components/provider';
 import { getSiteProfile, siteId } from '@/lib/profiles';
-import './global.css';
+import '@/app/global.css';
 
 const inter = Inter({
   subsets: ['latin'],
