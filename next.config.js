@@ -47,10 +47,10 @@ function readDocsDirectory(websiteDir, profile, mode) {
   const directory = resolve(websiteDir, mapping);
   if (!statSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
     throw new Error(
-        `The ${profile} entry in ${configPath} must point to an existing docs directory. Resolved ${directory}.`,
+      `The ${profile} entry in ${configPath} must point to an existing docs directory. Resolved ${directory}.`,
     );
   }
-  
+
   return directory;
 }
 
@@ -95,8 +95,8 @@ function copyDocs(websiteDir, profile, mode) {
     const existing = lstatSync(destination, { throwIfNoEntry: false });
     if (existing) {
       if (
-          !existing.isDirectory() ||
-          !lstatSync(resolve(destination, copyMarker), { throwIfNoEntry: false })?.isFile()
+        !existing.isDirectory() ||
+        !lstatSync(resolve(destination, copyMarker), { throwIfNoEntry: false })?.isFile()
       ) {
         throw new Error(`Move ${destination} so Next.js can install its generated docs copy.`);
       }
