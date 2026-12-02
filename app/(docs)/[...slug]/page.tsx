@@ -16,7 +16,9 @@ import { getPageImageUrl, getPageMarkdownUrl, gitConfig } from '@/lib/shared';
 export default async function Page(props: PageProps<'/[...slug]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
-  if (!page) notFound();
+  if (!page) {
+    notFound();
+  }
 
   const MDX = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
@@ -45,13 +47,17 @@ export default async function Page(props: PageProps<'/[...slug]'>) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams().filter(({ slug }) => slug.length > 0);
+  return source.generateParams().filter(({ slug }) => {
+    return slug.length > 0;
+  });
 }
 
 export async function generateMetadata(props: PageProps<'/[...slug]'>): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);
-  if (!page) notFound();
+  if (!page) {
+    notFound();
+  }
 
   return {
     title: page.data.title,

@@ -35,7 +35,9 @@ function readDocsDirectory(websiteDir, profile, mode) {
   try {
     mappings = JSON.parse(readFileSync(configPath, 'utf8').replace(/^\uFEFF/, ''));
   } catch (error) {
-    if (error instanceof SyntaxError) throw new Error(`${configPath} must contain valid JSON.`, { cause: error });
+    if (error instanceof SyntaxError) {
+      throw new Error(`${configPath} must contain valid JSON.`, { cause: error });
+    }
     throw error;
   }
 
@@ -105,7 +107,9 @@ function copyDocs(websiteDir, profile, mode) {
 
     renameSync(staging, destination);
   } finally {
-    if (lstatSync(staging, { throwIfNoEntry: false })) removeGeneratedDirectory(staging, parentDir);
+    if (lstatSync(staging, { throwIfNoEntry: false })) {
+      removeGeneratedDirectory(staging, parentDir);
+    }
   }
 
   return destination;
@@ -122,7 +126,9 @@ function linkExportAssets(docsDir) {
   }
 
   if (!existing || readlinkSync(publicPath) !== profilePublic) {
-    if (existing) unlinkSync(publicPath);
+    if (existing) {
+      unlinkSync(publicPath);
+    }
     symlinkSync(profilePublic, publicPath, 'junction');
   }
 }

@@ -8,6 +8,12 @@ const eslintConfig = defineConfig([
   ...nextTypeScript,
   globalIgnores(['.next/**', '.next-local/**', 'out/**', 'build/**', 'next-env.d.ts', '.source/**']),
   eslintConfigPrettier,
+  {
+    rules: {
+      'arrow-body-style': ['error', 'always'],
+      curly: ['error', 'all'],
+    },
+  },
 ]);
 
 export default eslintConfig;

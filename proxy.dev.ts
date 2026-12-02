@@ -12,18 +12,26 @@ async function publicFile(directory: string, segments: string[]) {
     const root = await realpath(directory);
     const path = await realpath(resolve(root, ...segments));
     const fromRoot = relative(root, path);
-    if (isAbsolute(fromRoot) || fromRoot === '..' || fromRoot.startsWith(`..${sep}`)) return;
+    if (isAbsolute(fromRoot) || fromRoot === '..' || fromRoot.startsWith(`..${sep}`)) {
+      return;
+    }
 
     const info = await stat(path);
-    if (info.isFile()) return { path, size: info.size };
+    if (info.isFile()) {
+      return { path, size: info.size };
+    }
   } catch (error) {
     const { code } = error as NodeJS.ErrnoException;
-    if (code !== 'ENOENT' && code !== 'ENOTDIR') throw error;
+    if (code !== 'ENOENT' && code !== 'ENOTDIR') {
+      throw error;
+    }
   }
 }
 
 export async function proxy(request: NextRequest) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return NextResponse.next();
+  }
 
   let segments: string[];
   try {
@@ -32,12 +40,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (!segments.length || segments.some((part) => part === '.' || part === '..' || /[\\:\0]/.test(part))) {
+  if (
+    !segments.length ||
+    segments.some((part) => {
+      return part === '.' || part === '..' || /[\\:\0]/.test(part);
+    })
+  ) {
     return NextResponse.next();
   }
 
   const file = await publicFile(projectPublic, segments);
-  if (!file) return NextResponse.next();
+  if (!file) {
+    return NextResponse.next();
+  }
 
   return new Response(request.method === 'HEAD' ? null : await openAsBlob(file.path), {
     headers: {
