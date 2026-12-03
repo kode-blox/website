@@ -5,7 +5,7 @@ import { getContentType } from 'next/dist/server/serve-static';
 import { NextResponse, type NextRequest } from 'next/server';
 import { docsDirectory } from '@/lib/profiles';
 
-const projectPublic = resolve(process.cwd(), docsDirectory('dev'), 'public');
+const projectPublic = resolve(docsDirectory('dev'), 'public');
 
 async function publicFile(directory: string, segments: string[]) {
   try {
