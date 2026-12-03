@@ -2,45 +2,47 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-:root[data-site] {
-  --color-fd-ring: var(--color-fd-primary);
-}
+:root {
+  &[data-site] {
+    --color-fd-ring: var(--color-fd-primary);
+  }
 
-:root[data-site='golfs'] {
-  --color-fd-primary: hsl(198, 85%, 38%);
-  --color-fd-primary-foreground: hsl(0, 0%, 100%);
-}
+  &[data-site='golfs'] {
+    --color-fd-primary: hsl(198, 85%, 38%);
+    --color-fd-primary-foreground: hsl(0, 0%, 100%);
 
-:root[data-site='golfs'].dark {
-  --color-fd-primary: hsl(194, 83%, 67%);
-  --color-fd-primary-foreground: hsl(201, 62%, 10%);
-}
+    &.dark {
+      --color-fd-primary: hsl(194, 83%, 67%);
+      --color-fd-primary-foreground: hsl(201, 62%, 10%);
+    }
+  }
 
-:root[data-site='kflared'] {
-  --color-fd-primary: hsl(28, 92%, 48%);
-  --color-fd-primary-foreground: hsl(0, 0%, 100%);
-}
+  &[data-site='kflared'] {
+    --color-fd-primary: hsl(28, 92%, 48%);
+    --color-fd-primary-foreground: hsl(0, 0%, 100%);
 
-:root[data-site='kflared'].dark {
-  --color-fd-primary: hsl(31, 96%, 62%);
-  --color-fd-primary-foreground: hsl(24, 58%, 10%);
-}
+    &.dark {
+      --color-fd-primary: hsl(31, 96%, 62%);
+      --color-fd-primary-foreground: hsl(24, 58%, 10%);
+    }
+  }
 
-:root[data-site='autodidact'] {
-  --color-fd-primary: hsl(165, 45%, 26%);
-  --color-fd-primary-foreground: hsl(0, 0%, 100%);
-}
+  &[data-site='autodidact'] {
+    --color-fd-primary: hsl(165, 45%, 26%);
+    --color-fd-primary-foreground: hsl(0, 0%, 100%);
 
-:root[data-site='autodidact'].dark {
-  --color-fd-primary: hsl(162, 40%, 62%);
-  --color-fd-primary-foreground: hsl(161, 49%, 10%);
+    &.dark {
+      --color-fd-primary: hsl(162, 40%, 62%);
+      --color-fd-primary-foreground: hsl(161, 49%, 10%);
+    }
+  }
 }
 
 html {
   scrollbar-gutter: stable;
-}
 
-html > body[data-scroll-locked] {
-  margin-right: 0px !important;
-  --removed-body-scroll-bar-size: 0px !important;
+  & > body[data-scroll-locked] {
+    margin-right: 0px !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
 }
